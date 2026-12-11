@@ -1,0 +1,41 @@
+# Secrets
+.env
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Data: IPUMS microdata may not be redistributed
+data/raw/cps/*
+!data/raw/cps/.gitkeep
+data/derived/*.parquet
+# Dingel-Neiman file is GPL-3.0; step 1 downloads it from a pinned commit instead
+data/derived/dingel_neiman_occupations_workathome.csv
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# Owner's local material, not part of the replication package: working notes and study
+# guide, reading notes and paper PDFs, teaching notebook, AI-assistant configuration,
+# the assignment sheet
+docs/
+lit/
+notebooks/
+CLAUDE.md
+.claude/
+Project-1.pdf
+
+# OS
+.DS_Store
+paper/~$main.docx
+paper/skeleton.md

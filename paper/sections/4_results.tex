@@ -1,0 +1,122 @@
+\section{Results}
+\label{sec:results}
+
+All code, documentation and instructions to reproduce every table and figure are at \url{https://github.com/r0hankrishnan/stat-5200-llms-job-exposure}. With an IPUMS account and API key, a single command (\texttt{make all}) downloads the CPS extract and rebuilds the data, the estimates and this paper; the README lists each step and how long it takes.
+
+\subsection{Raw trends}
+
+Figure~\ref{fig:raw} plots total employment in the most exposed quarter of jobs and in the rest, indexed to 100 in 2015. The exposed group was already ahead before COVID, at \rawHiDecNineteen{} against \rawLoDecNineteen{} in December 2019. COVID widened the gap, because exposed occupations lost \covidDropHi\% of their jobs between February and April 2020 while the rest lost \covidDropLo\%. By November 2022 the indexes stood at \rawHiNovTwentyTwo{} and \rawLoNovTwentyTwo. Nothing visible happens at the release, and the gap kept widening afterwards, by \gapChangePost{} log points through \lastMonth. The raw series therefore show the two groups moving apart long before the release.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/raw_trends.pdf}
+\caption{Employment index (2015 = 100) for the most exposed quarter of 2019 workers and the rest. The shaded band is the COVID window; the dashed line is ChatGPT's release.}
+\label{fig:raw}
+\end{figure}
+
+\subsection{Pooled difference-in-differences}
+
+Table~\ref{tab:did} reports equation~\eqref{eq:did}. Taken at face value, the unemployment rate in exposed occupations rose after the release and their earnings fell, while the employment estimate is positive but not significant (\didEmp, $p = \didEmpP$). For a 75th versus 25th percentile occupation, these estimates imply \didUnempTyp{} percentage points more unemployment and \didMedTypAbs\% lower median earnings. Three of the four are significant at the 1\% level.
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled difference-in-differences}
+\label{tab:did}
+\small
+\input{tables/did_main}
+\end{table}
+
+These estimates compare the post-release average with the average of 2015 to November 2022, and Figure~\ref{fig:raw} shows that this pre-period contains a long divergence and the COVID shock. Each coefficient therefore combines any effect of the release with differences that were already present, and a single number cannot separate them.
+
+\subsection{Event studies}
+
+Figure~\ref{fig:es} shows the quarterly coefficients from equation~\eqref{eq:es}, and Table~\ref{tab:es} summarizes them. For employment, the coefficients before 2020 average \esEmpPre, so exposed occupations were relatively smaller then than in late 2022. They jump during COVID and settle near zero by 2022. After the release they stay close to zero, apart from a brief positive estimate in quarter 0. The positive pooled estimate in Table~\ref{tab:did} is mostly the move from the pre-2020 level to the post-2021 level, which happened before ChatGPT existed.
+
+The unemployment coefficients follow the same pattern. On the 0 to 1 scale they rise slowly from about \esUnempPre{} before 2020, fall sharply in 2020 when exposed occupations were sheltered from COVID layoffs, and recover to zero by 2022. The significant pooled increase in unemployment reflects the comparison with that sheltered period and the earlier upward drift. Dropping the COVID window shrinks the pooled estimate from \didUnemp{} to \noCovidUnemp, though it stays significant. Both earnings measures decline steadily from about \esMedPre{} before 2020 to zero just before the release, so the pre-release decline is not an artifact of the cap. After the release the two measures differ. The median stays flat near zero, while the capped mean keeps falling, which is what a cap that binds harder each year would produce.
+
+These are level comparisons with September to November 2022. Before 2020, \esEmpPreSig{} of \esPreN{} employment coefficients, \esUnempPreSig{} unemployment coefficients and \esMedPreSig{} median earnings coefficients have 95\% intervals that exclude zero. The joint test that all pre-release quarters outside COVID are zero rejects for unemployment and both earnings measures (\pretestUnempTxt{} for each) and is borderline for employment (\pretestEmpTxt, Table~\ref{tab:es}), so the groups were not on parallel paths before the release. If those earlier trends had continued, unemployment in exposed occupations would have kept rising and their earnings kept falling, and against that counterfactual exposed occupations did better after the release. The occupation-trend row of Table~\ref{tab:robustness} shows this directly. The data cannot say whether that change in slope began with COVID or with the release.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/event_study.pdf}
+\caption{Event-study coefficients by quarter (equation~\ref{eq:es}) with 95\% confidence intervals. The reference quarter is September to November 2022 (hollow point). The shaded band is the COVID window; the dashed line is the release. Unemployment is in percentage points.}
+\label{fig:es}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the event studies}
+\label{tab:es}
+\small
+\input{tables/event_summary}
+\end{table}
+
+The post-release coefficients are small. Under the event-study assumptions, the pointwise 95\% intervals across all post-release quarters for a typical high versus low exposure occupation stay between \esEmpLo\% and \esEmpHi\% for employment, between \esUnempLo{} and \esUnempHi{} percentage points for unemployment, and between \esMedLo\% and \esMedHi\% for median earnings (bottom panel of Table~\ref{tab:es}). The lower bound for unemployment is not small next to the \sumUnempHi\% unemployment rate of exposed jobs in 2019, and none of these bounds accounts for the pre-trends above.
+
+\subsection{Placebo dates and robustness}
+
+Table~\ref{tab:placebo} applies equation~\eqref{eq:did} to fake release dates. If the design isolated the release, these estimates would be near zero. The cleanest test is the December 2018 placebo, which ends before COVID. It finds an unemployment ``effect'' of \plEighteenUnemp{} and a median earnings ``effect'' of \plEighteenMed, both significant, with the same sign as the estimates at the real date and more than half their size. The later placebos have COVID months inside their post periods, so their significance is less informative, but across all four dates \placeboSig{} of \placeboN{} estimates are significant at the 5\% level and most have the same sign as the real-date estimate. These results resemble the backdated placebos of \citet{facius2026} for Norway.
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled estimates at placebo release dates}
+\label{tab:placebo}
+\small
+\input{tables/placebo}
+\end{table}
+
+Table~\ref{tab:robustness} varies the specification. Human ratings, dropping the imputed occupations and dropping the weights leave the signs unchanged. Dropping the imputed occupations barely moves anything, and human ratings change only the employment estimate. Without weights the median earnings estimate shrinks by about half, to \unwMed, so the earnings gap is larger in big occupations. When each occupation's own pre-release trend is removed, all four estimates change sign. Employment falls to \trendEmp, unemployment to \trendUnemp{} and median earnings rise to \trendMed. That specification assumes each occupation's 2015 to 2022 trend would have continued through the end of the data, and its standard errors ignore that the trends were estimated. Its main use is to show that the pooled estimates depend on how pre-existing trends are handled. Dropping computer, mathematical and financial occupations changes little (employment \noTechFinEmp, median earnings \noTechFinMed), so the pooled results are not driven by those sectors.
+
+\subsection{Remote work}
+
+The remote-work row of Table~\ref{tab:robustness} lets occupations that can be done from home follow their own path every month, and it moves the estimates more than any other check. The pooled employment estimate falls from \didEmp{} to \remoteDidEmp, and the median earnings estimate shrinks from \didMed{} to \remoteDidMed{} and is no longer significant. Figure~\ref{fig:remote} repeats the event study with the control, and panel B of Table~\ref{tab:es} summarizes it. The employment coefficients before 2020 now average \remoteEmpPre{} instead of \esEmpPre, and the joint pre-trend test moves further from rejecting (\remotePretestEmpTxt, against \pretestEmpTxt{} without the control). The pre-2020 earnings gaps also shrink, from \esMedPre{} to \remoteMedPre{} for the median and from \esMeanPre{} to \remoteMeanPre{} for the capped mean. Much of what looked like faster growth and slower pay gains in exposed occupations reflects a difference between jobs that can and cannot be done from home. The unemployment pre-trend remains (\remotePretestUnempTxt), and so does a weaker median earnings one (\remotePretestMedTxt), so remote work does not explain everything. After the release, the coefficients stay near zero with the control as well, and the pointwise intervals keep employment effects between \remoteEmpLo\% and \remoteEmpHi\% for a typical exposure gap. Because exposure and remote work are correlated, the control leaves less variation in exposure and the intervals widen somewhat.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/event_study_remote.pdf}
+\caption{Event-study coefficients as in Figure~\ref{fig:es}, with the work-from-home share interacted with month dummies as an added control. 95\% confidence intervals. The reference quarter is September to November 2022 (hollow point).}
+\label{fig:remote}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Robustness of the pooled estimates}
+\label{tab:robustness}
+\small
+\input{tables/robustness}
+\end{table}
+
+\subsection{Young workers}
+
+Panel A of Table~\ref{tab:age} runs the pooled estimate for each age group. For workers aged 22 to 25 the employment estimate is \ageYoungEmp{} with a standard error of \ageYoungEmpSe. This is too imprecise to say much, since its 95\% interval for a typical exposure gap runs from \ageYoungEmpLo\% to \ageYoungEmpHi\%. Unemployment rises significantly for every group from 22 up, which matches the occupation-wide pattern from the event studies and says nothing specific about young workers.
+
+\begin{table}[htbp]
+\centering
+\caption{Young workers}
+\label{tab:age}
+\small
+\input{tables/age}
+\end{table}
+
+Panel B reports the triple difference in equation~\eqref{eq:ddd}. After the release, the estimate for employment of 22 to 25 year olds relative to older workers in the same occupations is \dddEmp{} per unit of exposure (standard error \dddEmpSe), a decline of about \dddEmpTypAbs\% for a typical exposure gap. The estimate holds when the sample starts in December 2020 (\dddShort) and when the COVID window is dropped (\dddNoCovid), and the December 2018 placebo is small and insignificant (\dddPlacebo, $p = \dddPlaceboP$). It also holds without the computer, mathematical and financial occupations (\dddNoTechFin, standard error \dddNoTechFinSe), so it is not only a hiring freeze in those sectors, and with the work-from-home control (\dddRemote, standard error \dddRemoteSe). The sample that starts in December 2020 compares the post-release years only with the two years before the release, when the gap was already negative, so it measures the part of the decline that is new after the release, about \dddShortTypAbs\% for a typical exposure gap. Young workers' relative unemployment shows no significant rise (\dddUnemp, $p = \dddUnempP$). This does not distinguish reduced hiring from layoffs, because a young person who is never hired into an exposed job is counted in another occupation or outside the labor force, not as unemployed in the exposed one.
+
+The quarterly estimates in Figure~\ref{fig:ddd} are noisy before the release. None of the pre-release quarters is individually significant, but jointly they reject zero ($p = \dddPretestP$), so the triple difference has its own pre-trend problem. The gap averages \dddPeriodEarly{} from 2015 to November 2016 and \dddPeriodPreCovid{} from December 2016 to February 2020, then \dddPeriodLatePre{} from December 2020 to August 2022, before the release. It averages \dddPeriodPost{} in the first three years after the release and \dddPeriodLast{} in the last four quarters of the data. The reference quarter sits above its neighbors, which makes the early post-release quarters look more negative than a comparison with the 2020 to 2022 average would. The clearest movement after the release is the deepening in 2025 and 2026. It is consistent with an effect of generative AI on entry-level hiring, but it is equally consistent with the hiring slowdown in technology and finance that followed the 2022 rate increases.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/triple_diff.pdf}
+\caption{Triple difference by quarter: employment of workers aged 22 to 25 relative to workers aged 26 to 64 in the same occupation, per unit of exposure, with 95\% confidence intervals. The hollow point is the reference quarter, the shaded band is the COVID window and the dashed line is the release. Grey bars are averages over 2015 to November 2016, December 2016 to February 2020, December 2020 to August 2022, the first three post-release years, and the last four quarters.}
+\label{fig:ddd}
+\end{figure}
+
+\subsection{Broader clusters}
+
+The main standard errors treat occupations as independent of each other. Related occupations, such as the many office support jobs, may share shocks, and then those standard errors are too small. Table~\ref{tab:clusters} keeps every estimate and recomputes its standard error with clusters at the SOC minor group (\nClustMinor{} groups) and the SOC major group (\nClustMajor{} groups). The triple difference for young workers' employment stays significant, with $p = \dddEmpPMinor$ for minor groups and $p = \dddEmpPMajor$ for major groups, and so do its versions with the work-from-home control and without technology and finance. The pooled unemployment estimate stays significant at every level, and so does the median earnings estimate ($p = \didPMedMajor$ with major groups), while the capped mean becomes marginal with major groups ($p = \didPMeanMajor$). Broader clusters do not help with the pre-trend problem. With minor groups the joint pre-trend tests reject for every outcome, including employment and the triple difference. With major groups the test cannot be computed, because there are more pre-release coefficients than clusters. With only \nClustMajor{} clusters, clustered standard errors can still be too small \citep{cameron2015}, so the major-group column is a rough guide rather than a precise test.
+
+\begin{table}[htbp]
+\centering
+\caption{Standard errors with broader clusters}
+\label{tab:clusters}
+\small
+\input{tables/clusters}
+\end{table}

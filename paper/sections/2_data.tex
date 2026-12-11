@@ -1,0 +1,56 @@
+\section{Data}
+\label{sec:data}
+
+\subsection{Current Population Survey}
+
+The main data are the monthly Current Population Survey (CPS) microdata distributed by IPUMS \citep{ipums}, from \firstMonth{} to \lastMonth{}. The survey was not conducted in \missingMonth{} because of the federal government shutdown, so that month is missing rather than interpolated, which leaves \nMonths{} months. I keep civilians aged 16 to 64 who are in the labor force. Employed people are assigned their current occupation, and unemployed people keep the occupation of their last job, which is how the CPS codes them and what makes an occupation-level unemployment rate possible. I use the IPUMS variable \texttt{OCC2010}, which maps every year's occupation codes to the 2010 Census scheme and so reduces the break when the CPS switched coding systems in January 2020. The harmonization is approximate, and because the switch coincides with COVID, any remaining break cannot be separated from the pandemic in these data.
+
+Unemployed people who have never worked have no occupation and are dropped, along with a small number of unemployed people whose last job was in the military. Together they are \dropLfPct\% of labor-force weight. The never-worked group is small relative to the labor force but makes up \dropUnempPct\% of the unemployed, and it includes people looking for their first job. I return to this in Section~\ref{sec:conclusion}, because it is exactly the group that discussions of a weak market for new graduates are about.
+
+\subsection{Exposure to large language models}
+
+Exposure comes from \citet{eloundou2023}. For each task in the O*NET database \citep{onet}, GPT-4 rated whether access to an LLM would cut the time a worker needs to complete it by at least half without lowering quality. I use their $\beta$ measure, which counts tasks the model can do directly at full weight and tasks that would need additional software built on the model at half weight, and averages over each occupation's tasks. The score runs from 0 to 1. Ratings by human annotators are a robustness check and correlate at \corrGptHuman{} with the GPT-4 ratings across occupations.
+
+The scores are reported for 2018 Standard Occupational Classification (SOC) codes and have to be moved to \texttt{OCC2010}. I map them first to 2010 SOC with the Bureau of Labor Statistics crosswalk \citep{bls_soc2018} and then to Census codes with the Census Bureau crosswalk \citep{census_occ2010}. Where one code splits into several or several merge into one, I weight by May 2021 Occupational Employment and Wage Statistics employment \citep{bls_oews2021}, so large occupations dominate a merged code. This gives scores for \nScored{} Census occupation codes, of which \nOcc{} appear in the CPS sample, and covers every employed person in the sample. The \nImputed{} catch-all ``all other'' occupations have no direct match and take the average score of their SOC minor group; they are flagged and dropped in a robustness check.
+
+Figure~\ref{fig:hist} shows how 2019 workers are spread across the exposure scale. Most work in jobs in the lower half of the scale, and large low-exposure occupations such as janitors and cooks pull mass toward zero. To translate coefficients into realistic comparisons, I use the 25th and 75th percentiles of exposure across 2019 workers, which are \qTwentyFive{} and \qSeventyFive. Their gap of \qSpread{} (computed before rounding) is used throughout to describe the difference between a typical high and a typical low exposure occupation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/exposure_hist.pdf}
+\caption{Distribution of 2019 workers by exposure score. Dashed lines mark the 25th and 75th percentiles across workers.}
+\label{fig:hist}
+\end{figure}
+
+\subsection{Work from home and sector flags}
+
+High-exposure jobs are also jobs that can be done from home, and COVID treated those jobs differently. To separate the two, I use the classification of \citet{dingel2020}, who rate each O*NET occupation as one that can or cannot be done at home \citep{dingel2020data}. Their codes are on the 2010 SOC basis, so I average them to 2010 SOC and map them to Census codes with the same crosswalk and weights as the exposure scores. The result is the share of each occupation's work that can be done from home. The \nTeleImputed{} Census codes without a direct match take their SOC minor-group average. Across 2019 workers, the share correlates at \corrTele{} with exposure. I also flag the \nTechFin{} occupations linked to computer and mathematical jobs (SOC major group 15) or financial specialists (SOC minor group 13-2), which held \techFinEmpPct\% of 2019 employment. Software development and mathematics, which includes many data science jobs, had among the largest declines in job postings in 2022 as the Federal Reserve raised interest rates \citep{bunker2022}, and financial employers are also sensitive to rates.
+
+\subsection{Occupation panel and outcomes}
+
+I collapse the person-month records into cells for each occupation and month. The panel has \nOcc{} occupations and \nCells{} cells built from \nPersonMonths{} million person-month records. The median cell contains \medianCellN{} survey respondents. Each cell records employment (the sum of the final person weights of employed respondents), the unemployment rate among people whose current or last job is in the occupation, and median and mean weekly earnings. Earnings are asked only in the outgoing rotation months, about a quarter of respondents, and use the earnings weights, so the earnings measures rest on far fewer people than the cell size suggests. They cover wage and salary workers only, and weekly earnings combine hourly pay with hours worked. Table~\ref{tab:summary} compares the most exposed quarter of 2019 workers with everyone else. Exposed jobs had lower unemployment, higher pay and a smaller share of workers aged 22 to 25.
+
+\begin{table}[htbp]
+\centering
+\caption{Occupations by exposure group, 2019}
+\label{tab:summary}
+\small
+\input{tables/summary}
+\end{table}
+
+\subsection{A change in earnings topcoding}
+
+The earnings variable needs one correction. To protect privacy, the CPS caps reported weekly earnings. Through March 2023 every earner above \$\topcode{} a week was recorded at \$\topcode. In April 2023 the Census Bureau switched to a new method that assigns much larger values to top earners, and it changed the method again in April 2024. The largest value in the data is \$\topMarTwentyThree{} in March 2023 and \$\topAprTwentyThree{} in April. Exposed occupations have more high earners, so the change raises their mean earnings a few months after ChatGPT's release, and an uncorrected event study reads it as a large post-release raise (Figure~\ref{fig:topcode}, left panel).
+
+I apply the old cap to every month, which removes the jump (middle panel). Because nominal wages rise over time while the cap does not, the share of earners at the cap grows from \capFirstYear{} to \capLastYear, from \capHiFirst\% to \capHiLast\% in the most exposed quarter of jobs and from \capLoFirst\% to \capLoLast\% elsewhere (right panel). That squeezes measured pay growth in exposed occupations. I therefore use the median as the main earnings measure, since neither the new method nor a fixed cap moves a median unless more than half of a cell is affected, and report the capped mean as a check. Deflating by the CPI cannot change these estimates, because the month fixed effects absorb a price index common to all occupations. For the capped mean, on the months with a published CPI value, the nominal and real pooled estimates are both \earnReal, as they must be with month fixed effects.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/topcode.pdf}
+\caption{Topcoding and mean earnings. Left and middle: event-study coefficients for log mean weekly earnings, with earnings as reported and with every month capped at \$\topcode. Right: share of earners at or above the cap.}
+\label{fig:topcode}
+\end{figure}
+
+\subsection{Age groups}
+
+For the age analysis I split each occupation cell into five age groups (16--21, 22--25, 26--34, 35--49 and 50--64). These cells are thin: \youngMonthUnderTen\% of monthly cells for 22 to 25 year olds contain fewer than ten respondents. I therefore average the age cells into quarters. The quarters are aligned to the release, so that quarter 0 runs from December 2022 to February 2023 and no quarter mixes months before and after it. Even so, the median young-worker cell has only \youngCellMedian{} respondents, and some occupation-quarters have none.

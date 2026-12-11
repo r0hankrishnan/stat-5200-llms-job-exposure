@@ -1,0 +1,31 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage[authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\input{tables/macros}  % every number in the text; written by scripts/04_results.py
+
+\title{Did ChatGPT Change the Labor Market for Exposed Occupations?\\[4pt]
+\large Evidence from the Current Population Survey, 2015--2026}
+\author{Rohan Krishnan}
+\date{STAT 5200 Final Project, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I ask whether employment, unemployment or earnings changed more in occupations exposed to large language models after ChatGPT's release in November 2022, and whether workers aged 22 to 25 were hit harder. Using monthly CPS microdata from 2015 to 2026 and occupation-level exposure scores, I estimate difference-in-differences and event-study models with occupation and month fixed effects. Pooled estimates suggest higher unemployment and lower earnings in exposed occupations, but event studies show that these gaps predate the release, joint tests reject parallel pre-trends for unemployment and earnings, and placebo release dates between 2018 and 2021 produce similar estimates. Allowing jobs that can be done from home their own time path removes most of the employment pre-trend and the pooled employment estimate, and halves the median earnings estimate. Relative to late 2022, exposed occupations show no sustained shift after the release, and the pointwise 95\% intervals for a typical high versus low exposure occupation keep employment effects between \esEmpLo\% and \esEmpHi\%. Within occupations, employment of 22 to 25 year olds fell relative to older workers in exposed jobs, by about \dddEmpTypAbs\% for a typical exposure gap. The decline survives controls for remote work and dropping technology and finance jobs, but part of it was already present before the release, so the design cannot attribute it to ChatGPT.
+\end{abstract}
+
+\input{sections/1_introduction}
+\input{sections/2_data}
+\input{sections/3_models}
+\input{sections/4_results}
+\clearpage  % print every results table and figure before the conclusion
+\input{sections/5_conclusion}
+
+\bibliographystyle{apalike}
+\bibliography{references}
+\end{document}
